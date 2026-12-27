@@ -2,7 +2,7 @@
 
 A web client for the [Fox go server](https://foxwq.com/?lang=en).
 
-Forked from [foxwq-web][(https://github.com/foxwq-web/foxwq-web.github.io).
+Forked from [foxwq-web](https://github.com/foxwq-web/foxwq-web.github.io).
 
 Improvements:
 
