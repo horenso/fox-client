@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ConnectionDiagnostics, errorDetails } from '../src/connection-diagnostics.ts';
 
-test('Worker diagnostics track successful byte transfers and preserve concrete TCP error details', t => {
+test('Proxy diagnostics track successful byte transfers and preserve concrete TCP error details', t => {
   let time = 1000;
   t.mock.method(Date, 'now', () => time);
   const records: Record<string, unknown>[] = [];
-  const identity = { connectionId: 'correlated-id', target: 'fox.example:3001', rayId: 'ray-LHR', colo: 'LHR' };
+  const identity = { connectionId: 'correlated-id', target: 'fox.example:3001' };
   const diagnostics = new ConnectionDiagnostics(identity, record => records.push(record));
   diagnostics.event('proxy_connecting');
   time += 10; diagnostics.sent(20);

@@ -35,8 +35,21 @@ jobs:
       - run: npm run build
         env:
           CLIENT_BUILD_SHA: ${{ github.sha }}
-          VITE_FOX_PROXY_URL: ${{ vars.VITE_FOX_PROXY_URL }}
-      - run: npm run proxy:check
+      - name: Build production Docker image
+        run: docker compose --project-name fox-client build --build-arg CLIENT_BUILD_SHA="${{ github.sha }}"
+      - name: Smoke-test production server and SPA routing
+        run: |
+          docker network create caddy-net
+          docker compose up -d --no-build --wait
+          trap 'docker compose down' EXIT
+          docker compose exec -T fox-client node --input-type=module -e '
+            for (const path of ["/health", "/", "/play", "/game/test"]) {
+              const response = await fetch("http://127.0.0.1:8080" + path);
+              if (!response.ok) throw Error(path + ": " + response.status);
+            }
+          '
+        env:
+          COMPOSE_PROJECT_NAME: fox-client
 
   visual:
     name: Dev screen screenshots
@@ -59,25 +72,3 @@ jobs:
           name: visual-regression-results
           path: client/tests/visual/results/
           if-no-files-found: ignore
-
-  deploy-proxy:
-    name: Deploy Cloudflare proxy
-    needs: [verify, visual]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    environment: cloudflare-production
-    steps:
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version-file: package.json
-          cache: npm
-      - name: Select pinned npm
-        run: npm install --global "$(node -p 'require("./package.json").packageManager')"
-      - run: npm ci
-      - name: Deploy proxy, set access token, and check health
-        run: npm run proxy:deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

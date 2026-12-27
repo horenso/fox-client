@@ -1,4 +1,4 @@
-# foxwq-web.github.io
+# Fox client
 
 A web client for the [Fox go server](https://foxwq.com/?lang=en).
 
@@ -9,3 +9,9 @@ Improvements:
 - Optional 3D Go Board
 - Confirm move for mobile use
 - View games played on Fox
+
+## Self-hosting
+
+The app and its native Node proxy run together in Docker on
+[fox.horenso.dev](https://fox.horenso.dev). See [DEPLOYMENT.md](DEPLOYMENT.md)
+for the supported deployment method.

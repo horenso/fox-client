@@ -5,7 +5,7 @@ export class ConnectionDiagnostics {
   private receivedBytes = 0;
   private lastSentAt: number | null = null;
   private lastReceivedAt: number | null = null;
-  constructor(private identity: { connectionId: string; target: string; rayId: string | null; colo: string | null },
+  constructor(private identity: { connectionId: string; target: string },
     private emit: (record: Record<string, unknown>) => void = record => console.log(record)) {}
   sent(bytes: number) { this.sentBytes += bytes; this.lastSentAt = Date.now(); }
   received(bytes: number) { this.receivedBytes += bytes; this.lastReceivedAt = Date.now(); }

@@ -8,13 +8,9 @@ creds
 creds.*
 node_modules/
 dist/
-.wrangler/
 .env
 .env.*
 !.env.example
-.dev.vars
-cloudflare-creds
-proxy/worker-configuration.d.ts
 
 # Local reverse-engineering exports
 /analysis/

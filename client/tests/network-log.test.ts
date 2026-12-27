@@ -54,7 +54,7 @@ test('connection diagnostics correlate lifecycle and traffic, distinguishing loc
   }
 });
 
-test('opening a connection sends the same diagnostic ID to the Worker and the downloaded log', async t => {
+test('opening a connection sends the same diagnostic ID to the proxy and the downloaded log', async t => {
   let endpoint = '';
   class Socket extends EventTarget {
     readyState = 0; bufferedAmount = 0;
