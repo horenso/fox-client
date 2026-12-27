@@ -16,6 +16,7 @@
     "test:unit": "TSX_TSCONFIG_PATH=client/tsconfig.json node --import tsx --test client/tests/*.test.ts proxy/tests/*.test.ts proxy/tests/*.test.mjs score-estimator/tests/*.test.ts",
     "test:client": "TSX_TSCONFIG_PATH=client/tsconfig.json node --import tsx --test client/tests/*.test.ts",
     "test:proxy": "node --import tsx --test proxy/tests/*.test.ts proxy/tests/*.test.mjs",
+    "test:deploy": "node --test deploy/tests/*.test.mjs",
     "test:integration": "node --import tsx client/tests/integration/run.ts",
     "test:integration:update": "npm run test:integration -- --update",
     "test:visual": "node --import tsx client/tests/visual/run.ts",

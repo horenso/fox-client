@@ -9,6 +9,9 @@ ENV VITE_FOX_PROXY_URL=wss://fox.horenso.dev/proxy
 RUN npm run build && npx esbuild proxy/src/server.mjs --bundle --platform=node --format=esm --packages=external --outfile=dist/server.mjs
 
 FROM node:26-alpine
+ARG CLIENT_BUILD_SHA=unknown
+LABEL org.opencontainers.image.source="https://github.com/horenso/fox-client" \
+      org.opencontainers.image.revision=$CLIENT_BUILD_SHA
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
 COPY --from=build --chown=node:node /app/node_modules/ws ./node_modules/ws

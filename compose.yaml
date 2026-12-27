@@ -1,5 +1,6 @@
 services:
   fox-client:
+    image: ${FOX_CLIENT_IMAGE:-fox-client:local}
     build:
       context: .
       args:

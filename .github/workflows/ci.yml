@@ -1,4 +1,4 @@
-name: Verify
+name: Verify and deploy
 
 on:
   push:
@@ -32,6 +32,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - run: npm run test:integration -- --ci
       - run: npm run typecheck
+      - run: npm run test:deploy
       - run: npm run build
         env:
           CLIENT_BUILD_SHA: ${{ github.sha }}
@@ -50,6 +51,17 @@ jobs:
           '
         env:
           COMPOSE_PROJECT_NAME: fox-client
+      - name: Export verified production image
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: docker image save fox-client:local | gzip -1 > "${{ runner.temp }}/fox-client-image.tar.gz"
+      - name: Upload verified production image
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: production-image-${{ github.sha }}
+          path: ${{ runner.temp }}/fox-client-image.tar.gz
+          retention-days: 1
+          if-no-files-found: error
 
   visual:
     name: Dev screen screenshots
@@ -72,3 +84,60 @@ jobs:
           name: visual-regression-results
           path: client/tests/visual/results/
           if-no-files-found: ignore
+
+  deploy:
+    name: Publish image and deploy to Dumbo2
+    needs: [verify, visual]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: fox-client-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: Download verified production image
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: production-image-${{ github.sha }}
+          path: ${{ runner.temp }}/fox-client-image
+      - name: Publish commit-tagged image to GHCR
+        id: image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gzip -dc "$RUNNER_TEMP/fox-client-image/fox-client-image.tar.gz" | docker image load
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username horenso --password-stdin
+          image="ghcr.io/horenso/fox-client:$GITHUB_SHA"
+          docker image tag fox-client:local "$image"
+          docker image push "$image"
+          reference=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
+          digest=${reference##*@}
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Deploy immutable image with automatic rollback
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DUMBO2_DEPLOY_SSH_KEY }}
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/fox-deploy-key"
+          trap 'rm -f "$key"; docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$key"
+          printf '%s\n' "$GH_TOKEN" | ssh \
+            -i "$key" -p 20722 -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=fox-dumbo2 \
+            -o UserKnownHostsFile=.github/deploy_known_hosts \
+            -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=6 \
+            fox-deploy@88.99.250.234 "deploy $IMAGE_DIGEST"
+          curl --fail --silent --show-error --max-time 15 --retry 2 \
+            --resolve fox.horenso.dev:443:88.99.250.234 \
+            https://fox.horenso.dev/health
+          echo "Deployed \`$GITHUB_SHA\` to https://fox.horenso.dev" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,3 @@
+# Installed root-owned, mode 0440 as /etc/sudoers.d/fox-client-deploy.
+# The root-owned command validates its sole digest argument before doing work.
+fox-deploy ALL=(root) NOPASSWD: /usr/local/sbin/fox-client-deploy

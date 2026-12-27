@@ -1,0 +1,32 @@
+# Root-owned production configuration on Dumbo2: /etc/fox-client/compose.yaml.
+# CI may select an image digest, but cannot change mounts or runtime privileges.
+services:
+  fox-client:
+    image: ${FOX_CLIENT_IMAGE:?An immutable image reference is required}
+    restart: unless-stopped
+    environment:
+      ALLOWED_ORIGINS: https://fox.horenso.dev
+      ALLOWED_TARGETS: 43.132.13.39:10000,119.91.247.46:3001,134.175.158.86:8000
+      PROXY_TOKEN: NV7Uabi5t02dStW9gW4TAc2mhUWkGgLGQdXh1-kTUuU
+    networks:
+      caddy-net:
+        aliases:
+          - fox-client
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  caddy-net:
+    external: true
