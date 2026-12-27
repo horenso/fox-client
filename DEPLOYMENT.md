@@ -40,7 +40,7 @@ docker exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
 
 Push to `main`. The **Verify and deploy** GitHub Actions workflow:
 
-1. Runs the unit, replay, visual, type, deployment-script, and Docker smoke tests.
+1. Runs `npm run check`, exactly the same command used locally.
 2. Publishes the exact smoke-tested image to `ghcr.io/horenso/fox-client:<commit-sha>`.
 3. Connects to Dumbo2 as `fox-deploy`, selecting the image by immutable digest.
 4. Waits for container health, checks SPA routes, and verifies public HTTPS health.
@@ -48,7 +48,6 @@ Push to `main`. The **Verify and deploy** GitHub Actions workflow:
 
 The workflow can also be started manually on `main` from the Actions tab. Failing
 verification blocks publishing and deployment; no checks are skipped.
-The first rollout needs all existing replay and screenshot baselines to pass too.
 
 ### Credentials and restrictions
 
@@ -110,9 +109,7 @@ account credentials, game packets, or history query strings.
 ## Verification
 
 ```sh
-node --import tsx --test proxy/tests/server.test.mjs
-npm run test:unit
-npm run test:deploy
+npm run check
 curl --fail https://fox.horenso.dev/health
 ```
 

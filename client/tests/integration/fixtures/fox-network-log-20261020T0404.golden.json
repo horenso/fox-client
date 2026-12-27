@@ -3,6 +3,12 @@
   "controls": [
     {
       "tag": "button",
+      "id": "",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "button",
       "id": "black-player-name",
       "text": "a155ff01 3d",
       "disabled": false
@@ -361,5 +367,5 @@
     ],
     "annotations": []
   },
-  "accessibility": "- main:\n  - img\n  - complementary:\n    - region \"a155ff01 3d\":\n      - paragraph:\n        - button \"a155ff01 3d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 08:44\n    - region \"products 3d\":\n      - paragraph:\n        - button \"products 3d\"\n      - paragraph: \"Score: 0 + 7.5\"\n      - term: Main time\n      - definition:\n        - time: 11:43\n    - button \"Quit Room\"\n    - paragraph:\n      - text: \"Game over:\"\n      - button \"W+16.5\":\n        - text: W+16.5\n        - img\n    - button:\n      - img\n    - button:\n      - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img"
+  "accessibility": "- main:\n  - button \"Board settings\":\n    - img\n  - img\n  - complementary:\n    - region \"a155ff01 3d\":\n      - paragraph:\n        - button \"a155ff01 3d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 08:44\n    - region \"products 3d\":\n      - paragraph:\n        - button \"products 3d\"\n      - paragraph: \"Score: 0 + 7.5\"\n      - term: Main time\n      - definition:\n        - time: 11:43\n    - button \"Quit Room\"\n    - paragraph:\n      - text: \"Game over:\"\n      - button \"W+16.5\":\n        - text: W+16.5\n        - img\n    - button:\n      - img\n    - button:\n      - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img"
 }

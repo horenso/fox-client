@@ -1,9 +1,10 @@
 # Visual regression coverage
 
-Run `npm run test:visual` from the repository root. The runner uses the pinned
+Run `npm run check` for the full CI check, or `npm run test:visual` for just this suite.
+The runner uses the pinned
 Docker image, Chromium, fonts and viewport sizes used in CI. Desktop and mobile
-screenshots compare with zero pixel tolerance. Locally the run uses one worker
-per available CPU; set `VISUAL_WORKERS=N` to override (CI keeps three workers).
+screenshots compare with zero pixel tolerance. Local and CI runs use three workers;
+set `VISUAL_WORKERS=N` to override.
 
 The suite renders the 19 screens in the app's Dev menu, once per project
 (`?dev-screen=<id>`). Each test also checks the screen's key layout invariants
@@ -11,8 +12,12 @@ before comparing its full-page screenshot. The index in
 `client/tests/visual/baselines/desktop/README.md` (and `mobile/README.md`)
 lists the covered screens. Archived previews redirect to
 `/game/<encoded-game-id>?dev-screen=<id>`; no preview requires Fox
-credentials or an external game-record request. Product snapshots hide the
-Dev menu via `product-snapshot.css`.
+credentials or an external game-record request.
+
+The coordinate-layout preview explicitly selects 2D mode to exercise fixed SVG
+gutters. Other board screenshots wait for the default 3D canvas to finish rendering.
+Delayed-resignation checks pause browser time before resigning so machine speed
+cannot turn a pending reply into an already-completed one.
 
 Behavioral and integration coverage lives in the unit tests
 (`npm run test:unit`) and the recorded-session replays

@@ -126,8 +126,10 @@ test("board settings preserve tilt and wood across top view and reload", async (
   await expect(page.getByLabel(/Stone height/)).toHaveValue("14.3");
   await expect(page.getByLabel(/Stone shadows/)).toHaveValue("0");
   await expect(button("Walnut")).toHaveAttribute("aria-pressed", "true");
-  const rect = (await page.locator("#board").boundingBox())!;
-  await page.mouse.click(rect.x + rect.width * 0.1, rect.y + rect.height * 0.8);
+  // The open menu deliberately disables SVG pointer events. Click its surface
+  // parent normally so Playwright waits for a stable, visible pointer target;
+  // raw viewport coordinates can miss it and forced clicks can race effects.
+  await page.locator(".demo-surface").click({ position: { x: 32, y: 32 } });
   await expect(page.getByText(/Black to play/)).toBeVisible();
   await expect(angle).toHaveCount(0);
   await button("Board settings").click();

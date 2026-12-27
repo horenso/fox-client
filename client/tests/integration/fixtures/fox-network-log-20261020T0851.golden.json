@@ -10,6 +10,12 @@
     {
       "tag": "button",
       "id": "",
+      "text": "Browse Fox games",
+      "disabled": false
+    },
+    {
+      "tag": "button",
+      "id": "",
       "text": "19,1m20s(8070)",
       "disabled": false
     },
@@ -31,5 +37,5 @@
     "stones": [],
     "annotations": []
   },
-  "accessibility": "- main\n- heading \"Matchmaking\" [level=2]\n- paragraph:\n  - text: Playing as\n  - button \"Replay player —\"\n- region \"Time control\":\n  - button \"19,1m20s (8070)\"\n  - button \"19,5m30s (6543)\"\n  - button \"19,20m60s (5350)\""
+  "accessibility": "- main\n- heading \"Matchmaking\" [level=2]\n- paragraph:\n  - text: Playing as\n  - button \"Replay player —\"\n- button \"Browse Fox games\"\n- region \"Time control\":\n  - button \"19,1m20s (8070)\"\n  - button \"19,5m30s (6543)\"\n  - button \"19,20m60s (5350)\""
 }

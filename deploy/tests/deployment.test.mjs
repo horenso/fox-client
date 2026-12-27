@@ -51,9 +51,12 @@ test('deployment rolls back failed container and public health checks without re
   const image = `ghcr.io/horenso/fox-client@${digest}`;
   const trace = join(directory, 'calls.jsonl');
   let script = await readFile(join(root, 'deploy/deploy.sh'), 'utf8');
-  // Isolate only OS paths and the root check; run the actual rollout/trap logic.
+  // Isolate OS paths, the root check and the Linux lock primitive; run the actual
+  // rollout/trap logic without needing root or a native flock command on macOS.
   assert.ok(script.includes('if [[ $EUID != 0 ]]; then'));
+  assert.ok(script.includes('flock --wait 300 9'));
   script = script.replace('if [[ $EUID != 0 ]]; then', 'if [[ 0 != 0 ]]; then')
+    .replace('flock --wait 300 9', ': # The production lock is not needed in this isolated fixture.')
     .replace('export PATH=/usr/bin:/bin', `export PATH=${JSON.stringify(bin)}:/usr/bin:/bin`)
     .replace('state=/var/lib/fox-client', `state=${JSON.stringify(state)}`);
   const scriptPath = join(directory, 'deploy.sh');

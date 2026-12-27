@@ -24,33 +24,19 @@ jobs:
           cache: npm
       - name: Select pinned npm
         run: npm install --global "$(node -p 'require("./package.json").packageManager')"
-      - run: npm ci
-      - name: Rebuild scoring WASM and compare checked-in artifacts
-        run: npm run score-estimator:build -- --check
-      - run: npm run test:unit
-      - name: Install Chromium for golden replays
-        run: npx playwright install --with-deps chromium
-      - run: npm run test:integration -- --ci
-      - run: npm run typecheck
-      - run: npm run test:deploy
-      - run: npm run build
+      - name: Run the same full check as local development
+        run: npm run check
         env:
           CLIENT_BUILD_SHA: ${{ github.sha }}
-      - name: Build production Docker image
-        run: docker compose --project-name fox-client build --build-arg CLIENT_BUILD_SHA="${{ github.sha }}"
-      - name: Smoke-test production server and SPA routing
-        run: |
-          docker network create caddy-net
-          docker compose up -d --no-build --wait
-          trap 'docker compose down' EXIT
-          docker compose exec -T fox-client node --input-type=module -e '
-            for (const path of ["/health", "/", "/play", "/game/test"]) {
-              const response = await fetch("http://127.0.0.1:8080" + path);
-              if (!response.ok) throw Error(path + ": " + response.status);
-            }
-          '
-        env:
-          COMPOSE_PROJECT_NAME: fox-client
+      - name: Upload browser and replay failures
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: check-failures
+          path: |
+            client/tests/visual/results/
+            client/tests/integration/fixtures/*.actual.json
+          if-no-files-found: ignore
       - name: Export verified production image
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: docker image save fox-client:local | gzip -1 > "${{ runner.temp }}/fox-client-image.tar.gz"
@@ -63,31 +49,9 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  visual:
-    name: Dev screen screenshots
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version-file: package.json
-          cache: npm
-      - name: Select pinned npm
-        run: npm install --global "$(node -p 'require("./package.json").packageManager')"
-      - run: npm ci
-      - run: npm run test:visual
-      - name: Upload screenshot failures
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: visual-regression-results
-          path: client/tests/visual/results/
-          if-no-files-found: ignore
-
   deploy:
     name: Publish image and deploy to Dumbo2
-    needs: [verify, visual]
+    needs: verify
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 15

@@ -8,6 +8,14 @@ buttons, and board clicks. The runner never reads or changes Controller,
 Session, board, or React state. No Fox server or running proxy is needed, and
 remote network requests cannot escape the harness.
 
+Run `npm run check` for the full local/CI check. It prepares the pinned browser
+container automatically, without a host dependency or browser installation.
+Individual native replay commands below require `npm ci` and Chromium.
+
+Replays explicitly select 2D board mode so DOM snapshots retain every stone,
+the last-move ring, and territory annotations. The default 3D canvas is checked
+separately by the visual/browser suite. No production renderer defaults are changed.
+
 ## Add a recording
 
 Download a network log from the app, then run from the repository root:
@@ -98,7 +106,8 @@ by Git. Packet mismatches report the entry, timestamp, connection, protocol
 operation, first differing byte, and expected/actual base64. Unknown or
 unproducible actions fail instead of injecting an expected client packet.
 
-CI runs `npm run test:integration -- --ci`. Missing goldens fail in CI, and
+The full check runs `npm run test:integration -- --ci` inside the pinned container.
+Missing goldens fail, and
 updates/imports are refused. Setting the `CI` environment variable also enables
 this behavior. `npm test` runs this fixture suite once per checked-in recording.
 

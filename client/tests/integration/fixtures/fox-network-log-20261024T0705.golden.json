@@ -3,6 +3,12 @@
   "controls": [
     {
       "tag": "button",
+      "id": "",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "button",
       "id": "black-player-name",
       "text": "V251430893 3d",
       "disabled": false
@@ -55,5 +61,5 @@
     "stones": [],
     "annotations": []
   },
-  "accessibility": "- main:\n  - img\n  - complementary:\n    - region \"V251430893 3d\":\n      - paragraph:\n        - button \"V251430893 3d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 19:58\n    - region \"products 3d\":\n      - paragraph:\n        - button \"products 3d\"\n      - paragraph: \"Score: 0 + 7.5\"\n      - term: Main time\n      - definition:\n        - time: 20:00\n    - button \"Quit Room\"\n    - paragraph:\n      - text: \"Game over:\"\n      - button \"Void\":\n        - text: Void\n        - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img"
+  "accessibility": "- main:\n  - button \"Board settings\":\n    - img\n  - img\n  - complementary:\n    - region \"V251430893 3d\":\n      - paragraph:\n        - button \"V251430893 3d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 19:58\n    - region \"products 3d\":\n      - paragraph:\n        - button \"products 3d\"\n      - paragraph: \"Score: 0 + 7.5\"\n      - term: Main time\n      - definition:\n        - time: 20:00\n    - button \"Quit Room\"\n    - paragraph:\n      - text: \"Game over:\"\n      - button \"Void\":\n        - text: Void\n        - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img"
 }

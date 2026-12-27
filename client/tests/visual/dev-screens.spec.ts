@@ -50,8 +50,10 @@ for (const screen of menu) {
     await page.clock.setFixedTime('2026-10-23T12:00:00Z');
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    // The fixed-gutter assertions below cover the SVG fallback.
-    if (screen.coordinates) await page.route("**/board.wasm*", route => route.abort());
+    // Fixed CSS gutters belong to explicit 2D mode. Default 3D rendering is
+    // covered by the other previews and board-settings interaction tests.
+    if (screen.coordinates) await page.addInitScript(() =>
+      localStorage.setItem('foxwq-web.dimension', '2'));
     await page.goto(`/?dev-screen=${screen.id}`);
     await page.locator('#dev-menu-toggle').waitFor({ state: 'visible' });
     const loginBackground = ['disconnected', 'error', 'connecting', 'authenticating', 'bootstrap', 'gateway', 'resuming'].includes(screen.phase);
@@ -62,6 +64,8 @@ for (const screen of menu) {
       await expect(page.locator('#connection-layer')).toBeVisible();
       expect(await page.locator('#connection-layer').evaluate(el => getComputedStyle(el).backdropFilter)).toBe('none');
     }
+    if (!screen.coordinates && await page.locator('#board').isVisible())
+      await expect(page.locator('#goban')).toHaveAttribute('data-rendered', 'plain');
     if (screen.coordinates) {
       const padding = await page.locator('main').evaluate(main => {
         const style = getComputedStyle(main);
@@ -81,6 +85,7 @@ for (const screen of menu) {
         return {
           outerTop: view.top - svg.closest('main')!.getBoundingClientRect().top,
           outerBottom: svg.closest('main')!.getBoundingClientRect().bottom - view.bottom,
+          settingsGutter: parseFloat(getComputedStyle(svg.closest('.board-wrap')!).marginTop),
           left: wood.x - view.x,
           top: wood.y - view.y,
           right: view.x + view.width - wood.x - wood.width,
@@ -94,8 +99,9 @@ for (const screen of menu) {
           }),
         };
       });
-      if (test.info().project.name === 'desktop')
-        expect(layout.outerBottom).toBeCloseTo(layout.outerTop);
+      expect(layout.settingsGutter).toBe(42);
+      expect(layout.outerTop).toBeCloseTo(layout.settingsGutter);
+      if (test.info().project.name === 'desktop') expect(layout.outerBottom).toBeCloseTo(0);
       expect(layout.left).toBeCloseTo(27);
       expect(layout.top).toBeCloseTo(27);
       expect(layout.right).toBeCloseTo(27);
@@ -107,7 +113,7 @@ for (const screen of menu) {
         return Math.round((player.top - wood.top) * 1000) / 1000;
       });
       if (test.info().project.name === 'desktop')
-        await expect.poll(playerAlignment).toBeCloseTo(0, 1);
+        await expect.poll(playerAlignment).toBeCloseTo(-layout.settingsGutter, 1);
       const renderedFontSizes = () => labels.evaluateAll(elements => elements.map(element => {
         const text = element as SVGTextElement;
         const matrix = text.getScreenCTM()!;
@@ -118,7 +124,7 @@ for (const screen of menu) {
       await page.setViewportSize({ ...viewport, width: test.info().project.name === 'mobile' ? 320 : 1024 });
       await expect.poll(renderedFontSizes).toEqual(Array(76).fill(14));
       if (test.info().project.name === 'desktop')
-        await expect.poll(playerAlignment).toBeCloseTo(0, 1);
+        await expect.poll(playerAlignment).toBeCloseTo(-layout.settingsGutter, 1);
       await page.setViewportSize(viewport);
       await expect.poll(renderedFontSizes).toEqual(Array(76).fill(14));
       const gap = await page.locator('.layout').evaluate(element => {

@@ -98,6 +98,9 @@ test('reloading a game review restores its position with offline player labels',
 test('resignation makes review and download usable before the server replies', async ({ page }) => {
   await page.clock.install();
   await page.goto('/?dev-screen=resign-delayed');
+  // Keep the delayed acknowledgement pending regardless of host/render speed.
+  await expect(page.getByRole('button', { name: 'Resign', exact: true })).toBeVisible();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.getByRole('button', { name: 'Resign', exact: true }).click();
   await expect(page.locator('#game-state-heading')).toBeHidden();
   await page.getByRole('button', { name: 'Confirm resignation' }).click();
@@ -110,6 +113,7 @@ test('resignation makes review and download usable before the server replies', a
   await expect(page.locator('#quit-room')).toBeEnabled();
   await expect(page.locator('#board-status')).toBeHidden();
   await expect(page.locator('#game-review')).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/play');
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#save-sgf').click();
   const download = await downloadPromise;
@@ -127,11 +131,14 @@ test('resignation makes review and download usable before the server replies', a
   await expect(page.locator('#primary-actions')).toBeHidden();
   await expect(title).toHaveText('Game over: B+R');
   expect((await title.boundingBox())?.y).toBe(preview?.y);
+  await expect(page).toHaveURL(/\/game\/[A-Za-z0-9_-]{11}\?/);
 });
 
 test('quit room can be requested while resignation is pending', async ({ page }) => {
   await page.clock.install();
   await page.goto('/?dev-screen=resign-delayed');
+  await expect(page.getByRole('button', { name: 'Resign', exact: true })).toBeVisible();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.getByRole('button', { name: 'Resign', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm resignation' }).click();
   await page.locator('#quit-room').click();

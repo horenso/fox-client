@@ -8,6 +8,7 @@
     "npm": "12.2.0"
   },
   "scripts": {
+    "check": "node scripts/check.mjs",
     "start": "vite --config client/vite.config.ts --host 0.0.0.0",
     "dev": "vite --config client/vite.config.ts --host 0.0.0.0",
     "build": "vite build --config client/vite.config.ts",
@@ -19,7 +20,7 @@
     "test:deploy": "node --test deploy/tests/*.test.mjs",
     "test:integration": "node --import tsx client/tests/integration/run.ts",
     "test:integration:update": "npm run test:integration -- --update",
-    "test:visual": "node --import tsx client/tests/visual/run.ts",
+    "test:visual": "node client/tests/visual/run.mjs",
     "test:visual:run": "tsc --noEmit -p client/tsconfig.visual.json && playwright test --config client/playwright.visual.config.ts",
     "proxy:dev": "node --import tsx proxy/src/server.mjs",
     "typecheck": "tsc --noEmit -p client/tsconfig.json && tsc --noEmit -p client/tsconfig.browser.json && tsc --noEmit -p proxy/tsconfig.json",

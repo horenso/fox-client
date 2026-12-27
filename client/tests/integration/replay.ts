@@ -62,6 +62,11 @@ export async function replay(browser: Browser, url: string, input: unknown, upda
     result.push({ timestamp, source: sent.connection, destination: channel.address, payload: sent.payload });
   };
   try {
+    // Replay snapshots verify protocol-driven stones and annotations in the SVG
+    // renderer. The default 3D renderer paints stones into a canvas instead;
+    // inspecting its SVG overlay would silently record an empty position.
+    // Default 3D appearance and interaction are covered by the visual suite.
+    await context.addInitScript(() => localStorage.setItem('foxwq-web.dimension', '2'));
     await page.clock.install({ time: time - 60_000 });
     await context.addInitScript(`globalThis.__name = value => value; (${installReplay.toString()})(${JSON.stringify({ channels })});`);
     await page.goto(url);

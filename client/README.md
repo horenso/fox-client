@@ -31,12 +31,20 @@ spectator, archived-review and connection previews to their regression checks.
 Run these commands from the repository root:
 
 ```sh
-npm run test:browser:install # First-time browser setup
-npm test
-npm run typecheck
-npm run build
+npm run check
 ```
 
+This is the full CI check. With Node 24+ / npm and Docker (Compose + Buildx) installed,
+it bootstraps the pinned Node/npm, Chromium, fonts, and test dependencies in Docker.
+No host `npm ci`, browser installation, Fox account, or deployment secret is needed.
+The first run downloads/builds cached images; later runs reuse them. Failure stops
+the check without updating snapshots or deploying anything.
+
+It verifies scoring WASM, deployment restrictions and rollback, types, unit tests,
+recorded network replays, visual/browser behavior, the client build, and the
+production Docker image's health and deep links.
+
+For individual native/debugging commands, install dependencies with `npm ci`.
 `npm test` runs the unit, network replay, and visual suites in order, stopping on
 the first failure. Docker must be running for the visual suite. Run an individual
 suite with `npm run test:unit`, `npm run test:integration`, or
@@ -58,9 +66,9 @@ run offline against an instrumented production build with `npm run bench:runtime
 Their checked-in reports and [findings](tests/performance/FINDINGS.md) include
 before/after evidence for the measured rendering improvements.
 
-The visual suite starts its own local server and mutes audio. Install its browser
-once with `npm run test:browser:install` (Playwright's Chromium), or run the suite
-with Docker as described next.
+The visual suite starts its own local server and mutes audio. The Docker runner
+already includes Chromium. Only native browser debugging requires
+`npm run test:browser:install`.
 
 Run `npm run test:visual` with Docker running to compare every dev screen with
 the PNGs in `client/tests/visual/baselines/`. The test starts its own server in
@@ -92,7 +100,9 @@ CI runs the comparisons and uploads
 failure images as an artifact. `npm run test:visual:run` runs directly on the
 host for debugging; its rendering may differ from the recorded Linux images.
 
-The [CI workflow](../.github/workflows/ci.yml) runs unit and browser tests in the verification job and visual tests in a separate job on pushes and pull requests. Offline tests and previews do not establish current Fox server availability or compatibility with every live game path.
+The [CI workflow](../.github/workflows/ci.yml) runs `npm run check` on pushes and
+pull requests. Offline tests and previews do not establish current Fox server
+availability or compatibility with every live game path.
 
 ## Logs
 

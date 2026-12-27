@@ -168,7 +168,7 @@ export async function uiSnapshot(page: Page) {
           const circle = stone.querySelector('circle')!;
           return { color: stone.classList.contains('stone-black') ? 'black' : 'white', x: circle.getAttribute('cx'), y: circle.getAttribute('cy') };
         }),
-        annotations: [...(board?.querySelectorAll('polygon, text, .estimated-territory rect') ?? [])].map(element => element.outerHTML),
+        annotations: [...(board?.querySelectorAll('polygon, .last-move, text, .estimated-territory rect, .counted-territory rect') ?? [])].map(element => element.outerHTML),
       },
     };
   });

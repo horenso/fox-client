@@ -3,6 +3,12 @@
   "controls": [
     {
       "tag": "button",
+      "id": "",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "button",
       "id": "white-player-name",
       "text": "昵称不好找 4d",
       "disabled": false
@@ -60,8 +66,8 @@
       }
     ],
     "annotations": [
-      "<polygon points=\"172,172 172,192.66666666666666 192.66666666666666,172\" fill=\"#fff\"></polygon>"
+      "<circle cx=\"172\" cy=\"172\" r=\"8.06\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.3893333333333335\" class=\"last-move\"></circle>"
     ]
   },
-  "accessibility": "- main:\n  - img\n  - complementary:\n    - region \"昵称不好找 4d\":\n      - paragraph:\n        - button \"昵称不好找 4d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 20:00\n    - region \"products 3d\":\n      - paragraph:\n        - button \"products 3d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 19:57\n    - button \"Quit Room\"\n    - paragraph:\n      - text: \"Game over:\"\n      - button \"Void\":\n        - text: Void\n        - img\n    - button:\n      - img\n    - button:\n      - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img"
+  "accessibility": "- main:\n  - button \"Board settings\":\n    - img\n  - img\n  - complementary:\n    - region \"昵称不好找 4d\":\n      - paragraph:\n        - button \"昵称不好找 4d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 20:00\n    - region \"products 3d\":\n      - paragraph:\n        - button \"products 3d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 19:57\n    - button \"Quit Room\"\n    - paragraph:\n      - text: \"Game over:\"\n      - button \"Void\":\n        - text: Void\n        - img\n    - button:\n      - img\n    - button:\n      - img\n    - button [disabled]:\n      - img\n    - button [disabled]:\n      - img"
 }

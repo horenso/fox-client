@@ -3,6 +3,12 @@
   "controls": [
     {
       "tag": "button",
+      "id": "",
+      "text": "",
+      "disabled": false
+    },
+    {
+      "tag": "button",
       "id": "black-player-name",
       "text": "a155ff01 3d",
       "disabled": false
@@ -148,8 +154,8 @@
       }
     ],
     "annotations": [
-      "<polygon points=\"172,585.3333333333334 172,606 192.66666666666666,585.3333333333334\" fill=\"#fff\"></polygon>"
+      "<circle cx=\"172\" cy=\"585.3333333333334\" r=\"8.06\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3.3893333333333335\" class=\"last-move\"></circle>"
     ]
   },
-  "accessibility": "- main:\n  - img\n  - complementary:\n    - region \"a155ff01 3d\":\n      - paragraph:\n        - button \"a155ff01 3d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 17:02\n    - region \"products 3d\":\n      - paragraph:\n        - button \"products 3d\"\n      - paragraph: \"Score: 0 + 7.5\"\n      - term: Main time\n      - definition:\n        - time: 18:49\n    - button \"Pass\"\n    - button \"Request Counting\"\n    - button \"Resign\"\n    - button \"Estimate Score\""
+  "accessibility": "- main:\n  - button \"Board settings\":\n    - img\n  - img\n  - complementary:\n    - region \"a155ff01 3d\":\n      - paragraph:\n        - button \"a155ff01 3d\"\n      - paragraph: \"Score: 0\"\n      - term: Main time\n      - definition:\n        - time: 17:02\n    - region \"products 3d\":\n      - paragraph:\n        - button \"products 3d\"\n      - paragraph: \"Score: 0 + 7.5\"\n      - term: Main time\n      - definition:\n        - time: 18:49\n    - button \"Pass\"\n    - button \"Request Counting\"\n    - button \"Resign\"\n    - button \"Estimate Score\""
 }
