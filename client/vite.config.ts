@@ -2,7 +2,16 @@ import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { resolveBuildSha } from './src/build-metadata.ts';
 
+const gitSha = resolveBuildSha();
+
+
 export default defineConfig({
+  plugins: [{
+    name: 'release-metadata',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'release.json', source: JSON.stringify({ gitSha }) + '\n' });
+    },
+  }],
   // Dev screens load lazy chunks with their own bare imports. Scanning all
   // sources optimizes them up front instead of reloading open pages mid-test.
   optimizeDeps: { entries: ['index.html', 'src/**/*.{ts,tsx}'] },
@@ -14,7 +23,7 @@ export default defineConfig({
   base: "/",
   envDir: fileURLToPath(new URL('../', import.meta.url)),
   define: {
-    __CLIENT_BUILD__: JSON.stringify({ gitSha: resolveBuildSha() })
+    __CLIENT_BUILD__: JSON.stringify({ gitSha })
   },
   server: {
     fs: {

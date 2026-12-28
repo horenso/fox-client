@@ -125,8 +125,15 @@ the exact Pages origin when its runtime configuration enables the primary
 production origin. It still checks the application token and Fox destinations. The Pages build disables saved
 Fox passwords because the Pages origin hosts other projects.
 
-Run `npm run build:pages` from the revision deployed to Hetzner, then publish
-`dist/pages/fox/` in the `fox/` directory of `horenso/horenso.github.io`.
-Copy the accompanying `dist/pages/404.html` to the Pages root so direct links
-to game reviews work. It redirects only Fox review URLs and leaves a normal
+The Hetzner build exposes its source revision at
+https://fox.horenso.dev/release.json. The **Sync Fox Client** workflow in
+`horenso/horenso.github.io` checks that revision every ten minutes and publishes
+its Pages build when the revision changes. It can also be started manually.
+GitHub schedules can be delayed. Pages continues serving its previous release
+while a Hetzner deployment is pending or unavailable.
+
+For a manual refresh, run `npm run build:pages` from the revision deployed
+to Hetzner and publish `dist/pages/fox/` in the `fox/` directory of
+`horenso/horenso.github.io`. Copy `dist/pages/404.html` to the Pages root so
+links to game reviews work. It handles Fox review URLs and leaves a normal
 404 page for other missing routes.
