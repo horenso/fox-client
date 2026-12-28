@@ -37,6 +37,17 @@ jobs:
             client/tests/visual/results/
             client/tests/integration/fixtures/*.actual.json
           if-no-files-found: ignore
+      - name: Build the verified Pages frontend
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: npm run build:pages
+        env:
+          CLIENT_BUILD_SHA: ${{ github.sha }}
+          VITE_FOX_PROXY_URL: wss://fox.horenso.dev/proxy
+      - name: Upload the verified Pages build
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: dist/pages
       - name: Export verified production image
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: docker image save fox-client:local | gzip -1 > "${{ runner.temp }}/fox-client-image.tar.gz"
@@ -105,3 +116,34 @@ jobs:
             --resolve fox.horenso.dev:443:88.99.250.234 \
             https://fox.horenso.dev/health
           echo "Deployed \`$GITHUB_SHA\` to https://fox.horenso.dev" >> "$GITHUB_STEP_SUMMARY"
+
+
+  pages:
+    name: Deploy GitHub Pages frontend
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the verified Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+      - name: Verify the public revision
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..30}; do
+            if release=$(curl -fsS --max-time 10 "${PAGES_URL%/}/release.json?run=$GITHUB_RUN_ID-$attempt") &&
+               [[ "$(jq -er .gitSha <<< "$release")" == "$GITHUB_SHA" ]]; then
+              echo "Published $GITHUB_SHA at $PAGES_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages did not serve $GITHUB_SHA"
+          exit 1
