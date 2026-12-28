@@ -10,6 +10,13 @@ import { ConnectionDiagnostics, errorDetails } from './connection-diagnostics.ts
 
 const LIMIT = 1024 * 1024;
 const list = value => (value ?? '').split(',').map(s => s.trim()).filter(Boolean);
+export function configuredOrigins(value = process.env.ALLOWED_ORIGINS) {
+  const origins = new Set(list(value));
+  // Production and the alternate Pages frontend are operated by the same owner.
+  if (origins.has('https://fox.horenso.dev')) origins.add('https://horenso.github.io');
+  return [...origins];
+}
+
 const equal = (a, b) => !!a && !!b && Buffer.byteLength(a) === Buffer.byteLength(b)
   && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const types = {
@@ -21,7 +28,7 @@ const types = {
 
 export function createApp({
   token = process.env.PROXY_TOKEN,
-  origins = list(process.env.ALLOWED_ORIGINS),
+  origins = configuredOrigins(),
   targets = list(process.env.ALLOWED_TARGETS),
   staticDir = resolve('client/dist'),
   fetchUpstream = fetch,

@@ -1,3 +1,4 @@
+import { canRememberCredentials } from "./credentials";
 import { browseGames } from "./routes";
 import { faBackwardStep, faArrowLeft, faArrowRight, faForwardStep, faDownload } from "@fortawesome/free-solid-svg-icons";
 import { Icon } from "./Icon";
@@ -729,7 +730,7 @@ export function App({ controller: c, recordError, reviewProfiles }: {
               />
             </label>
             <div className="login-options login-copy">
-              <label className="remember">
+              {canRememberCredentials && <label className="remember">
                 <input
                   id="remember"
                   name="remember"
@@ -738,7 +739,7 @@ export function App({ controller: c, recordError, reviewProfiles }: {
                   onChange={(e) => c.remember(e.currentTarget.checked)}
                 />
                 Remember me
-              </label>
+              </label>}
               <a href="https://account.foxwq.com/reg/foreign.html" target="_blank" rel="noopener noreferrer">Sign up</a>
             </div>
             <button className="button"

@@ -2,7 +2,7 @@
 
 The Docker service serves the built Vite client, a native Node WebSocket-to-TCP
 proxy, and the authenticated Fox history relay. This is the only supported
-production deployment method.
+production backend deployment method.
 
 ## Production
 
@@ -115,3 +115,18 @@ curl --fail https://fox.horenso.dev/health
 
 Verify login and gameplay with your own Fox account in the browser after
 deployment. Health checks alone do not validate Fox authentication or gameplay.
+
+
+## Alternate GitHub Pages frontend
+
+The static client at https://horenso.github.io/fox/ uses the same WebSocket
+proxy and history relay at https://fox.horenso.dev. The production proxy admits
+the exact Pages origin when its runtime configuration enables the primary
+production origin. It still checks the application token and Fox destinations. The Pages build disables saved
+Fox passwords because the Pages origin hosts other projects.
+
+Run `npm run build:pages` from the revision deployed to Hetzner, then publish
+`dist/pages/fox/` in the `fox/` directory of `horenso/horenso.github.io`.
+Copy the accompanying `dist/pages/404.html` to the Pages root so direct links
+to game reviews work. It redirects only Fox review URLs and leaves a normal
+404 page for other missing routes.

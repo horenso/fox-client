@@ -12,6 +12,7 @@
     "start": "vite --config client/vite.config.ts --host 0.0.0.0",
     "dev": "vite --config client/vite.config.ts --host 0.0.0.0",
     "build": "vite build --config client/vite.config.ts",
+    "build:pages": "node scripts/build-pages.mjs",
     "preview": "vite preview --config client/vite.config.ts --host 127.0.0.1",
     "test": "npm run test:unit && npm run test:integration && npm run test:visual",
     "test:unit": "TSX_TSCONFIG_PATH=client/tsconfig.json node --import tsx --test client/tests/*.test.ts proxy/tests/*.test.ts proxy/tests/*.test.mjs score-estimator/tests/*.test.ts",

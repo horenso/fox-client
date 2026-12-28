@@ -1,3 +1,6 @@
+// Pages shares an origin with other projects under the same GitHub account.
+export const canRememberCredentials = import.meta.env?.VITE_FOX_PAGES !== "true";
+
 const NAME = "foxwq_credentials";
 const attributes = () =>
   `Path=/; SameSite=Strict${location.protocol === "https:" ? "; Secure" : ""}`;
@@ -5,6 +8,7 @@ export function rememberedCredentials(): {
   username: string;
   password: string;
 } | null {
+  if (!canRememberCredentials) return null;
   try {
     const entry = document.cookie
       .split("; ")

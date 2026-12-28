@@ -6,7 +6,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WebSocket } from 'ws';
-import { createApp } from '../src/server.mjs';
+import { configuredOrigins, createApp } from '../src/server.mjs';
 
 test('Docker server serves the SPA and enforces proxy restrictions with binary TCP relay', async t => {
   const records = [];
@@ -17,7 +17,7 @@ test('Docker server serves the SPA and enforces proxy restrictions with binary T
   tcp.listen(0, '127.0.0.1'); await once(tcp, 'listening');
   const token = 'a'.repeat(43), origin = 'https://fox.horenso.dev';
   const app = createApp({
-    token, origins: [origin],
+    token, origins: configuredOrigins(origin),
     targets: [`127.0.0.1:${tcp.address().port}`], staticDir: directory,
   });
   app.server.listen(0, '127.0.0.1'); await once(app.server, 'listening');
@@ -48,7 +48,8 @@ test('Docker server serves the SPA and enforces proxy restrictions with binary T
   await rejected(url.replace('/proxy?', '/unknown?'), ['tcp-proxy', token], { Origin: origin }, 404);
   await rejected(url.replace(`port=${tcp.address().port}`, 'port=0'), ['tcp-proxy', token], { Origin: origin }, 400);
   await rejected(url.replace(`port=${tcp.address().port}`, 'port=22'), ['tcp-proxy', token], { Origin: origin }, 403);
-  const ws = new WebSocket(url, ['tcp-proxy', token], { origin });
+  await rejected(url, ['tcp-proxy', token], { Origin: 'https://horenso.github.io.evil.example' }, 403);
+  const ws = new WebSocket(url, ['tcp-proxy', token], { origin: 'https://horenso.github.io' });
   await once(ws, 'open'); assert.equal(ws.protocol, 'tcp-proxy');
   const response = once(ws, 'message');
   ws.send(Buffer.from([0, 1, 255, 42]));
